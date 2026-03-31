@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Q1季度复盘 | 抖音小游戏直客</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --c-perf: #34C759;
+            --c-perf-bg: #E8F8EE;
+            --c-star: #3370FF;
+            --c-star-bg: #EBF0FF;
+            --c-live: #FF9500;
+            --c-live-bg: #FFF4E5;
+            --c-brand: #AF52DE;
+            --c-brand-bg: #F3E8FF;
+            --dark: #1D2129;
+            --g1: #4E5969;
+            --g2: #86909C;
+            --g3: #C9CDD4;
+            --g4: #E5E6EB;
+            --g5: #F2F3F5;
+            --g6: #F7F8FA;
+            --white: #FFF;
+            --danger: #FF3B30;
+            --danger-bg: #FFF0EF;
+            --radius: 16px;
+            --radius-sm: 10px;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--g6);
+            color: var(--dark);
+            line-height: 1.7;
+        }
+
+        /* ========== HERO ========== */
+        .hero {
+            background: linear-gradient(135deg, #0f0c29 0%, #1a1a40 40%, #24243e 100%);
+            padding: 56px 40px 72px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 700px; height: 700px;
+            top: -40%; right: -10%;
+            background: radial-gradient(circle, rgba(51,112,255,.12) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .hero::after {
+            content: '';
+            position: absolute;
+            width: 500px; height: 500px;
+            bottom: -40%; left: -5%;
+            background: radial-gradient(circle, rgba(175,82,222,.08) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .hero-inner { max-width: 1140px; margin: 0 auto; position: relative; z-index: 1; }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.12);
+            padding: 5px 14px; border-radius: 20px;
+            color: rgba(255,255,255,.6); font-size: 12px; margin-bottom: 20px;
+        }
+        .hero h1 { font-size: 40px; font-weight: 900; color: #fff; margin-bottom: 8px; }
+        .hero h1 em { font-style: normal; background: linear-gradient(90deg,#6DD5FA,#2980B9); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero-sub { font-size: 15px; color: rgba(255,255,255,.4); margin-bottom: 40px; }
+
+        /* KPI row */
+        .kpi-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+        .kpi-card {
+            background: rgba(255,255,255,.06);
+            border: 1px solid rgba(255,255,255,.09);
+            border-radius: var(--radius); padding: 22px 24px;
+            transition: .25s;
+            cursor: default;
+        }
+        .kpi-card:hover { background: rgba(255,255,255,.10); transform: translateY(-3px); }
+        .kpi-label { font-size: 12px; color: rgba(255,255,255,.45); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+        .kpi-label .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+        .kpi-val { font-size: 34px; font-weight: 900; color: #fff; line-height: 1.15; }
+        .kpi-val.green { color: #4CD964; }
+        .kpi-val.yellow { color: #FFD60A; }
+        .kpi-val.red { color: #FF6B6B; }
+        .kpi-val.blue { color: #64D2FF; }
+        .kpi-sub { font-size: 11px; color: rgba(255,255,255,.35); margin-top: 4px; }
+        .kpi-rate { font-size: 13px; font-weight: 700; margin-top: 2px; }
+
+        /* ========== NAV ========== */
+        .nav-bar {
+            position: sticky; top: 0; z-index: 999;
+            background: rgba(255,255,255,.88);
+            backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--g4);
+        }
+        .nav-inner { max-width: 1140px; margin: 0 auto; display: flex; padding: 0 40px; }
+        .nav-tab {
+            padding: 15px 22px; font-size: 14px; font-weight: 500;
+            color: var(--g2); cursor: pointer; border-bottom: 2.5px solid transparent;
+            transition: .2s; white-space: nowrap; user-select: none;
+        }
+        .nav-tab:hover { color: var(--dark); }
+        .nav-tab.active { font-weight: 700; }
+        .nav-tab.active[data-tab="perf"] { color: var(--c-perf); border-color: var(--c-perf); }
+        .nav-tab.active[data-tab="star"] { color: var(--c-star); border-color: var(--c-star); }
+        .nav-tab.active[data-tab="live"] { color: var(--c-live); border-color: var(--c-live); }
+        .nav-tab.active[data-tab="brand"] { color: var(--c-brand); border-color: var(--c-brand); }
+        .nav-tab .nd { width: 6px; height: 6px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+
+        /* ========== MAIN ========== */
+        .main { max-width: 1140px; margin: 0 auto; padding: 32px 40px 100px; }
+
+        .section { display: none; animation: fadeUp .35s ease; }
+        .section.active { display: block; }
+        @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+        .sec-head { margin-bottom: 24px; }
+        .sec-head h2 { font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+        .sec-head p { font-size: 13px; color: var(--g2); }
+
+        /* Cards */
+        .card {
+            background: var(--white); border-radius: var(--radius);
+            border: 1px solid var(--g4); padding: 26px 28px;
+            margin-bottom: 18px; transition: .2s;
+        }
+        .card:hover { box-shadow: 0 4px 20px rgba(0,0,0,.06); }
+        .card-t {
+            font-size: 15px; font-weight: 700; margin-bottom: 14px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .card-t .ic {
+            width: 28px; height: 28px; border-radius: 8px;
+            display: inline-flex; align-items: center; justify-content: center; font-size: 14px;
+        }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+
+        /* tag */
+        .tag {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 600;
+        }
+        .tag-green { background: var(--c-perf-bg); color: #1B8C3A; }
+        .tag-yellow { background: var(--c-live-bg); color: #B36B00; }
+        .tag-red { background: var(--danger-bg); color: var(--danger); }
+        .tag-blue { background: var(--c-star-bg); color: var(--c-star); }
+        .tag-purple { background: var(--c-brand-bg); color: var(--c-brand); }
+
+        /* risk */
+        .risk-box {
+            background: linear-gradient(135deg, #FFF5F5 0%, #FFF0EE 100%);
+            border: 1px solid #FFD4D1; border-radius: var(--radius);
+            padding: 22px 26px; margin-bottom: 18px;
+        }
+        .risk-box .risk-head {
+            display: flex; align-items: center; gap: 8px;
+            font-weight: 700; font-size: 15px; color: #CC2D24; margin-bottom: 10px;
+        }
+        .risk-box p { font-size: 13px; color: #9A3A34; line-height: 1.8; }
+
+        /* insight */
+        .insight-box {
+            background: linear-gradient(135deg, #F0F5FF 0%, #EBF0FF 100%);
+            border: 1px solid #C9D8FF; border-radius: var(--radius);
+            padding: 22px 26px; margin-bottom: 18px;
+        }
+        .insight-box .ins-head {
+            display: flex; align-items: center; gap: 8px;
+            font-weight: 700; font-size: 15px; color: var(--c-star); margin-bottom: 10px;
+        }
+        .insight-box p { font-size: 13px; color: #3B5998; line-height: 1.8; }
+
+        /* Accordion */
+        .acc { margin-bottom: 14px; }
+        .acc-head {
+            background: var(--g5); border-radius: var(--radius-sm);
+            padding: 16px 20px; cursor: pointer; display: flex;
+            justify-content: space-between; align-items: center;
+            transition: .2s; user-select: none;
+        }
+        .acc-head:hover { background: var(--g4); }
+        .acc-head h4 { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .acc-arrow { font-size: 12px; color: var(--g2); transition: transform .25s; }
+        .acc.open .acc-arrow { transform: rotate(180deg); }
+        .acc-body {
+            max-height: 0; overflow: hidden; transition: max-height .35s ease, padding .35s ease;
+            padding: 0 20px;
+        }
+        .acc.open .acc-body { max-height: 600px; padding: 16px 20px; }
+        .acc-body p, .acc-body li { font-size: 13px; color: var(--g1); line-height: 1.9; }
+        .acc-body ul { padding-left: 18px; }
+
+        /* Progress bar */
+        .prog-wrap { margin: 12px 0; }
+        .prog-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--g2); margin-bottom: 6px; }
+        .prog-bar { height: 10px; background: var(--g5); border-radius: 5px; overflow: hidden; }
+        .prog-fill { height: 100%; border-radius: 5px; transition: width 1s ease; }
+
+        /* Steps */
+        .steps { display: flex; align-items: flex-start; gap: 0; margin: 20px 0; }
+        .step {
+            flex: 1; text-align: center; position: relative; padding: 0 12px;
+        }
+        .step-num {
+            width: 36px; height: 36px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 14px; font-weight: 800; color: #fff; margin-bottom: 10px;
+        }
+        .step h5 { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+        .step p { font-size: 12px; color: var(--g2); line-height: 1.6; }
+        .step-line {
+            position: absolute; top: 18px; left: calc(50% + 18px); right: calc(-50% + 18px);
+            height: 2px; background: var(--g4);
+        }
+        .step:last-child .step-line { display: none; }
+
+        /* Opportunity cards */
+        .opp-card {
+            background: var(--white); border: 1px solid var(--g4);
+            border-radius: var(--radius); padding: 22px 24px;
+            transition: .25s; cursor: default; position: relative; overflow: hidden;
+        }
+        .opp-card:hover { transform: translateY(-3px); box-shadow: 0 6px 24px rgba(0,0,0,.07); }
+        .opp-card .opp-icon { font-size: 28px; margin-bottom: 12px; }
+        .opp-card h4 { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+        .opp-card p { font-size: 12px; color: var(--g1); line-height: 1.7; }
+        .opp-card .opp-stripe {
+            position: absolute; top: 0; left: 0; right: 0; height: 3px;
+        }
+
+        /* Highlight card */
+        .hl-card {
+            background: linear-gradient(135deg, #FFFBE6 0%, #FFF8D6 100%);
+            border: 1px solid #FFE58F; border-radius: var(--radius-sm);
+            padding: 16px 20px; display: flex; align-items: center; gap: 12px;
+        }
+        .hl-card .hl-icon { font-size: 24px; }
+        .hl-card .hl-text h5 { font-size: 13px; font-weight: 700; color: #8B6914; margin-bottom: 2px; }
+        .hl-card .hl-text p { font-size: 12px; color: #A68A2B; }
+
+        /* Flywheel */
+        .flywheel-wrap {
+            display: flex; justify-content: center; align-items: center;
+            padding: 40px 0;
+        }
+        .flywheel {
+            width: 420px; height: 420px; position: relative;
+        }
+        .fw-center {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+            width: 120px; height: 120px; border-radius: 50%;
+            background: linear-gradient(135deg, #1a1a40, #24243e);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: #fff; z-index: 2;
+            box-shadow: 0 4px 20px rgba(0,0,0,.2);
+        }
+        .fw-center span { font-size: 11px; color: rgba(255,255,255,.5); }
+        .fw-center strong { font-size: 15px; font-weight: 800; }
+
+        .fw-node {
+            position: absolute; width: 110px; height: 110px;
+            border-radius: 50%; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            font-weight: 700; font-size: 13px; color: #fff;
+            cursor: pointer; transition: .3s; z-index: 2;
+            box-shadow: 0 4px 16px rgba(0,0,0,.1);
+        }
+        .fw-node:hover { transform: scale(1.1); }
+        .fw-node span { font-size: 20px; margin-bottom: 4px; }
+        .fw-node small { font-size: 10px; font-weight: 400; opacity: .8; }
+
+        .fw-perf { background: linear-gradient(135deg, #2ecc71, #27ae60); top: 10px; left: 50%; transform: translateX(-50%); }
+        .fw-star { background: linear-gradient(135deg, #3498db, #2980b9); top: 50%; right: 10px; transform: translateY(-50%); }
+        .fw-live { background: linear-gradient(135deg, #e67e22, #d35400); bottom: 10px; left: 50%; transform: translateX(-50%); }
+        .fw-brand { background: linear-gradient(135deg, #9b59b6, #8e44ad); top: 50%; left: 10px; transform: translateY(-50%); }
+        .fw-perf:hover { transform: translateX(-50%) scale(1.1); }
+        .fw-star:hover { transform: translateY(-50%) scale(1.1); }
+        .fw-live:hover { transform: translateX(-50%) scale(1.1); }
+        .fw-brand:hover { transform: translateY(-50%) scale(1.1); }
+
+        .fw-ring {
+            position: absolute; top: 50%; left: 50%;
+            width: 280px; height: 280px;
+            transform: translate(-50%,-50%);
+            border: 2px dashed var(--g3); border-radius: 50%;
+            animation: spin 20s linear infinite;
+        }
+        @keyframes spin { from{transform:translate(-50%,-50%) rotate(0)} to{transform:translate(-50%,-50%) rotate(360deg)} }
+
+        .fw-arrow {
+            position: absolute; z-index: 1;
+            color: var(--g3); font-size: 18px;
+        }
+        .fw-a1 { top: 28%; right: 22%; transform: rotate(45deg); }
+        .fw-a2 { bottom: 28%; right: 22%; transform: rotate(135deg); }
+        .fw-a3 { bottom: 28%; left: 22%; transform: rotate(225deg); }
+        .fw-a4 { top: 28%; left: 22%; transform: rotate(315deg); }
+
+        /* Donut chart */
+        .donut-wrap { display: flex; align-items: center; gap: 24px; }
+        .donut { width: 140px; height: 140px; position: relative; }
+        .donut svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+        .donut circle {
+            fill: none; stroke-width: 12; stroke-linecap: round;
+            cx: 70; cy: 70; r: 56;
+        }
+        .donut .bg { stroke: var(--g5); }
+        .donut .fg { transition: stroke-dashoffset 1.2s ease; }
+        .donut-center {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+            text-align: center;
+        }
+        .donut-center strong { font-size: 22px; font-weight: 900; display: block; }
+        .donut-center span { font-size: 10px; color: var(--g2); }
+        .donut-legend { font-size: 12px; color: var(--g1); }
+        .donut-legend li { margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+        .donut-legend .ld { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+        /* Horizontal bar */
+        .hbar { margin: 8px 0; }
+        .hbar-label { font-size: 12px; color: var(--g2); margin-bottom: 4px; display: flex; justify-content: space-between; }
+        .hbar-track { height: 20px; background: var(--g5); border-radius: 4px; overflow: hidden; display: flex; }
+        .hbar-seg { height: 100%; transition: width 1s ease; position: relative; }
+        .hbar-seg:first-child { border-radius: 4px 0 0 4px; }
+        .hbar-seg:last-child { border-radius: 0 4px 4px 0; }
+
+        /* Milestone */
+        .milestone { display: flex; align-items: stretch; gap: 0; margin: 16px 0; }
+        .ms-item { flex: 1; text-align: center; position: relative; padding-top: 20px; }
+        .ms-item::before {
+            content: ''; position: absolute; top: 8px; left: 0; right: 0;
+            height: 3px; background: var(--g4);
+        }
+        .ms-item:first-child::before { left: 50%; }
+        .ms-item:last-child::before { right: 50%; }
+        .ms-dot {
+            width: 18px; height: 18px; border-radius: 50%;
+            border: 3px solid var(--g3); background: var(--white);
+            position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+            z-index: 1;
+        }
+        .ms-dot.done { border-color: var(--c-brand); background: var(--c-brand); }
+        .ms-dot.current { border-color: var(--c-brand); background: var(--white); box-shadow: 0 0 0 3px rgba(175,82,222,.2); }
+        .ms-item h5 { font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+        .ms-item p { font-size: 11px; color: var(--g2); }
+
+        /* Link banner */
+        .link-banner {
+            background: var(--g5); border-radius: var(--radius-sm);
+            padding: 14px 20px; margin-top: 14px;
+            display: flex; align-items: center; gap: 10px;
+            font-size: 12px; color: var(--g1);
+        }
+        .link-banner .lb-icon { font-size: 16px; }
+
+        /* Footer */
+        .footer {
+            text-align: center; padding: 24px; font-size: 12px; color: var(--g3);
+        }
+
+        @media (max-width: 860px) {
+            .kpi-row { grid-template-columns: repeat(2,1fr); }
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            .hero { padding: 40px 20px 56px; }
+            .nav-inner, .main { padding-left: 20px; padding-right: 20px; }
+            .flywheel { width: 320px; height: 320px; }
+            .fw-node { width: 80px; height: 80px; font-size: 11px; }
+            .fw-node span { font-size: 16px; }
+            .fw-center { width: 90px; height: 90px; }
+            .fw-ring { width: 210px; height: 210px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ==================== HERO ==================== -->
+<section class="hero">
+    <div class="hero-inner">
+        <div class="hero-badge">📊 2025 Q1 Quarterly Review</div>
+        <h1>Q1季度复盘 · <em></em></h1>
+        <p class="hero-sub">抖音小游戏直客 — 业绩 · 星图 · 直播 · 品牌 四维协同增长</p>
+        <div class="kpi-row">
+            <div class="kpi-card">
+                <div class="kpi-label"><span class="dot" style="background:var(--c-perf)"></span>竞价业绩</div>
+                <div class="kpi-val green">1.06亿</div>
+                <div class="kpi-rate" style="color:#4CD964">▲ 达成率 112%</div>
+                <div class="kpi-sub">目标 9450万</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label"><span class="dot" style="background:var(--c-star)"></span>星图消耗</div>
+                <div class="kpi-val yellow">110万</div>
+                <div class="kpi-rate" style="color:#FFD60A">△ 达成率 63%</div>
+                <div class="kpi-sub">目标 174.5万</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label"><span class="dot" style="background:var(--c-live)"></span>直播</div>
+                <div class="kpi-val red">≈0</div>
+                <div class="kpi-rate" style="color:#FF6B6B">▽ 达成率 0%</div>
+                <div class="kpi-sub">目标 3000</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label"><span class="dot" style="background:var(--c-brand)"></span>品牌</div>
+                <div class="kpi-val blue">推进中</div>
+                <div class="kpi-rate" style="color:#64D2FF">稳步布局</div>
+                <div class="kpi-sub">Q1完成概念植入</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== NAV ==================== -->
+<nav class="nav-bar">
+    <div class="nav-inner">
+        <div class="nav-tab active" data-tab="perf" onclick="switchTab('perf')">
+            <span class="nd" style="background:var(--c-perf)"></span>业绩
+        </div>
+        <div class="nav-tab" data-tab="star" onclick="switchTab('star')">
+            <span class="nd" style="background:var(--c-star)"></span>星图
+        </div>
+        <div class="nav-tab" data-tab="live" onclick="switchTab('live')">
+            <span class="nd" style="background:var(--c-live)"></span>直播
+        </div>
+        <div class="nav-tab" data-tab="brand" onclick="switchTab('brand')">
+            <span class="nd" style="background:var(--c-brand)"></span>品牌
+        </div>
+        <div class="nav-tab" data-tab="flywheel" onclick="switchTab('flywheel')">
+            <span class="nd" style="background:var(--dark)"></span>全局飞轮
+        </div>
+    </div>
+</nav>
+
+<!-- ==================== MAIN ==================== -->
+<div class="main">
+
+<!-- ========== 板块一: 业绩 ========== -->
+<div class="section active" id="sec-perf">
+    <div class="sec-head">
+        <h2>💰 板块一 · 竞价业绩</h2>
+        <p>Q1超额达成的表面下，客户结构风险不容忽视</p>
+    </div>
+
+    <!-- 达成情况 -->
+    <div class="card">
+        <div class="card-t">
+            <span class="ic" style="background:var(--c-perf-bg);color:var(--c-perf)">📈</span>
+            Q1业绩达成概览
+            <span class="tag tag-green">✓ 超额完成</span>
+        </div>
+        <div class="grid-2">
+            <div>
+                <div class="prog-wrap">
+                    <div class="prog-label"><span>业绩目标 9,450万</span><span style="color:var(--c-perf);font-weight:700">达成 10,600万 (112%)</span></div>
+                    <div class="prog-bar">
+                        <div class="prog-fill" style="width:112%;max-width:100%;background:linear-gradient(90deg,var(--c-perf),#2ecc71)"></div>
+                    </div>
+                </div>
+                <div style="margin-top:20px">
+                    <div class="hbar">
+                        <div class="hbar-label"><span>客户贡献结构</span></div>
+                        <div class="hbar-track">
+                            <div class="hbar-seg" style="width:51%;background:#2ecc71" title="天纵 5400万+"></div>
+                            <div class="hbar-seg" style="width:30%;background:#82E0AA" title="其他腰部客户"></div>
+                            <div class="hbar-seg" style="width:19%;background:#D5F5E3" title="尾部客户"></div>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:16px;margin-top:8px;font-size:11px;color:var(--g2)">
+                        <span><span class="ld" style="background:#2ecc71;display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px"></span>天纵 5400万+ (≈51%)</span>
+                        <span><span class="ld" style="background:#82E0AA;display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px"></span>其他腰部客户</span>
+                        <span><span class="ld" style="background:#D5F5E3;display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px"></span>尾部客户</span>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <div class="donut-wrap">
+                    <div class="donut">
+                        <svg viewBox="0 0 140 140">
+                            <circle class="bg" />
+                            <circle class="fg" stroke="#2ecc71" stroke-dasharray="352" stroke-dashoffset="172" />
+                        </svg>
+                        <div class="donut-center">
+                            <strong>51%</strong>
+                            <span>头客占比</span>
+                        </div>
+                    </div>
+                    <ul class="donut-legend" style="list-style:none">
+                        <li><span class="ld" style="background:#2ecc71"></span>天纵 — 典型大基建选手</li>
+                        <li><span class="ld" style="background:#82E0AA"></span>腰部 — 产品形态待丰富</li>
+                        <li><span class="ld" style="background:#D5F5E3"></span>尾部 — 政策吸引入局</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 风险 -->
+    <div class="risk-box">
+        <div class="risk-head">⚠️ 潜在风险：客户结构单一</div>
+        <p>Q1业绩增长一定程度上依赖少数核心客户。天纵单一客户贡献占比超50%，一旦其投放策略调整或产品生命周期进入衰退期，将对整体业绩造成较大冲击。客户结构与增长来源的多元化是Q2必须解决的课题。</p>
+    </div>
+
+    <!-- 三层策略 -->
+    <div class="card">
+        <div class="card-t">
+            <span class="ic" style="background:var(--c-perf-bg);color:var(--c-perf)">🎯</span>
+            Q2应对策略：分层运营，结构优化
+        </div>
+
+        <div class="acc" onclick="toggleAcc(this)">
+            <div class="acc-head">
+                <h4><span class="tag tag-green">尾部客户</span> 政策驱动 · 吸引入局</h4>
+                <span class="acc-arrow">▼</span>
+            </div>
+            <div class="acc-body">
+                <ul>
+                    <li>借助<strong>抖小激励政策</strong>（如返点、流量扶持）降低新客户试错成本</li>
+                    <li>利用<strong>归因逻辑更改</strong>对闭环赛道的利好，向潜力客户传递"现在入局正当时"的信号</li>
+                    <li>重点运营对抖小赛道有兴趣但尚未投入的厂商，增强其在抖小的投入度</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="acc" onclick="toggleAcc(this)">
+            <div class="acc-head">
+                <h4><span class="tag tag-yellow">腰部客户</span> 产品多样 · 扩大消耗</h4>
+                <span class="acc-arrow">▼</span>
+            </div>
+            <div class="acc-body">
+                <ul>
+                    <li>增加<strong>产品形态的多样性</strong>：推动试玩广告、星广联投、抖转端等多元投放方式</li>
+                    <li>通过丰富投放手段打开增长空间，进一步扩大其买量消耗规模</li>
+                    <li>建立腰部客户成功案例库，形成标杆效应带动更多同类客户加投</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="acc" onclick="toggleAcc(this)">
+            <div class="acc-head">
+                <h4><span class="tag tag-blue">头部客户</span> 降本增效 · 稳定投放</h4>
+                <span class="acc-arrow">▼</span>
+            </div>
+            <div class="acc-body">
+                <ul>
+                    <li>天纵为典型<strong>大基建选手</strong>，通过<strong>AI素材制作</strong>降低素材生产成本，提升产出效率</li>
+                    <li>将<strong>内容营销素材</strong>（星图优质视频）复用至竞价投放，进一步优化买量ROI</li>
+                    <li>以稳定头部客户投放为基本盘，同时探索直播、品牌等新增量来源</li>
+                </ul>
+                <div class="link-banner">
+                    <span class="lb-icon">🔗</span>
+                    与星图板块联动：好的内容营销素材可二次投流，反哺竞价业绩
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== 板块二: 星图 ========== -->
+<div class="section" id="sec-star">
+    <div class="sec-head">
+        <h2>⭐ 板块二 · 星图</h2>
+        <p>中小厂商的"低门槛"首选，也是内容种草的核心阵地</p>
+    </div>
+
+    <div class="card">
+        <div class="card-t">
+            <span class="ic" style="background:var(--c-star-bg);color:var(--c-star)">📊</span>
+            Q1星图达成概览
+            <span class="tag tag-yellow">△ 未达目标</span>
+        </div>
+        <div class="grid-2">
+            <div>
+                <div class="prog-wrap">
+                    <div class="prog-label"><span>目标 174.5万</span><span style="color:var(--c-star);font-weight:700">达成 110万 (63%)</span></div>
+                    <div class="prog-bar">
+                        <div class="prog-fill" style="width:63%;background:linear-gradient(90deg,var(--c-star),#5B9BFF)"></div>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <div style="font-size:13px;color:var(--g1)">
+                    <strong>消耗构成：</strong>除九一五外，大部分业绩贡献来自<strong>腰尾客户</strong>，说明星图对中小厂商的吸引力较强。
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 洞察 -->
+    <div class="insight-box">
+        <div class="ins-head">💡 核心洞察</div>
+        <p>相比竞价广告，星图在中小厂商眼中是<strong>"成本更低、风险更小"</strong>的投放方式，因此成为许多中小厂商优先考虑的选择。这一心理是Q2星图增量的核心抓手。</p>
+    </div>
+
+    <!-- 三个机会点 -->
+    <div class="card">
+        <div class="card-t">
+            <span class="ic" style="background:var(--c-star-bg);color:var(--c-star)">🚀</span>
+            Q2三大机会点
+        </div>
+        <div class="grid-3">
+            <div class="opp-card">
+                <div class="opp-stripe" style="background:linear-gradient(90deg,#2ecc71,#27ae60)"></div>
+                <div class="opp-icon">🏪</div>
+                <h4>中小厂商：抓"低门槛"心理</h4>
+                <p>重点运营对星图有较强兴趣的中小厂商，利用"低成本试错"的定位吸引更多厂商入局，寻求增量。</p>
+                <div style="margin-top:10px"><span class="tag tag-green">优先级 高</span></div>
+            </div>
+            <div class="opp-card">
+                <div class="opp-stripe" style="background:linear-gradient(90deg,#3498db,#2980b9)"></div>
+                <div class="opp-icon">📈</div>
+                <h4>腰头部厂商：种割协同</h4>
+                <p>经Q4铺垫，"内容营销扩大A1/A2人群、反哺买量"的观念已逐步建立。抓住版更、节假日等营销节点，推动买量+自然流双驱动，同步增加星图预算。好素材还可二次投流。</p>
+                <div style="margin-top:10px"><span class="tag tag-blue">优先级 高</span></div>
+            </div>
+            <div class="opp-card">
+                <div class="opp-stripe" style="background:linear-gradient(90deg,#9b59b6,#8e44ad)"></div>
+                <div class="opp-icon">🎮</div>
+                <h4>7477入局：超头达人合作</h4>
+                <p>7477不缺预算且内容营销观念成熟，但因红包产品特性导致买量受限。通过超头部达人以"活动福利"形式宣传是极具潜力的突破口。</p>
+                <div style="margin-top:10px"><span class="tag tag-purple">潜力客户</span></div>
+            </div>
+        </div>
+        <div class="link-banner">
+            <span class="lb-icon">🔗</span>
+            联动价值：星图优质素材 → 二次投流反哺竞价业绩 ｜ 内容种草扩大人群池 → 赋能直播与品牌板块
+        </div>
+    </div>
+</div>
+
+<!-- ========== 板块三: 直播 ========== -->
+<div class="section" id="sec-live">
+    <div class="sec-head">
+        <h2>🎬 板块三 · 直播</h2>
+        <p>Q1受挫归零，Q2调整思路重新出发</p>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-t">
+                <span class="ic" style="background:var(--c-live-bg);color:var(--c-live)">📊</span>
+                Q1达成
+                <span class="tag tag-red">✗ 未达目标</span>
+            </div>
+            <div class="prog-wrap">
+                <div class="prog-label"><span>目标 3,000</span><span style="color:var(--danger);font-weight:700">达成 ≈0</span></div>
+                <div class="prog-bar">
+                    <div class="prog-fill" style="width:1%;background:var(--danger)"></div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-t">
+                <span class="ic" style="background:var(--danger-bg);color:var(--danger)">🔍</span>
+                问题归因
+            </div>
+            <p style="font-size:13px;color:var(--g1);line-height:1.8">
+                Q1过于聚焦推动<strong>腰头部客户</strong>入场直播，忽略了直播赛道需要"产品基因匹配"。APP端直播经验启示：应深挖<strong>"高频率、强随机、易互动"</strong>基因产品，而非只盯大DAU游戏。
+            </p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-t">
+            <span class="ic" style="background:var(--c-live-bg);color:var(--c-live)">🪜</span>
+            Q2新打法：阶梯式推进
+        </div>
+        <div class="steps">
+            <div class="step">
+                <div class="step-line" style="background:var(--c-live)"></div>
+                <div class="step-num" style="background:var(--c-live)">1</div>
+                <h5>找正向案例</h5>
+                <p>锁定同题材已验证的直播成功案例，提炼可复用打法</p>
+            </div>
+            <div class="step">
+                <div class="step-line" style="background:var(--c-live)"></div>
+                <div class="step-num" style="background:var(--c-live)">2</div>
+                <h5>低成本试水</h5>
+                <p>筛选有"互动直播"基因的中小厂商，利用Q2直播扶持政策降低试错门槛</p>
+            </div>
+            <div class="step">
+                <div class="step-num" style="background:var(--c-live)">3</div>
+                <h5>推广到泛产品</h5>
+                <p>跑通模型后向更多产品推广，形成"才艺小剧场/内容化直播"的可规模化方案</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-t">
+            <span class="ic" style="background:var(--c-live-bg);color:var(--c-live)">🔥</span>
+            Q2核心机会点
+        </div>
+        <div class="grid-2">
+            <div class="hl-card">
+                <div class="hl-icon">🎯</div>
+                <div class="hl-text">
+                    <h5>高热厂商入局抖小</h5>
+                    <p>直播基因强劲，是抖小直播增长的重要突破口</p>
+                </div>
+            </div>
+            <div class="hl-card">
+                <div class="hl-icon">🧪</div>
+                <div class="hl-text">
+                    <h5>天纵直播测试启动</h5>
+                    <p>本周开启抖小直播测试，头部客户入场具标杆意义</p>
+                </div>
+            </div>
+        </div>
+        <div class="link-banner">
+            <span class="lb-icon">🔗</span>
+            联动价值：直播内容沉淀 → 优质片段可用于星图/竞价投放 ｜ 直播互动 → 直接拉动用户活跃与付费
+        </div>
+    </div>
+</div>
+
+<!-- ========== 板块四: 品牌 ========== -->
+<div class="section" id="sec-brand">
+    <div class="sec-head">
+        <h2>🏷️ 板块四 · 品牌</h2>
+        <p>Q1目标为零但稳步推进，为Q2正式起量做铺垫</p>
+    </div>
+
+    <div class="card">
+        <div class="card-t">
+            <span class="ic" style="background:var(--c-brand-bg);color:var(--c-brand)">🗓️</span>
+            推进节奏
+            <span class="tag tag-purple">概念植入阶段</span>
+        </div>
+        <div class="milestone">
+            <div class="ms-item">
+                <div class="ms-dot done"></div>
+                <h5>Q1 概念植入</h5>
+                <p>向客户建立品牌预算概念</p>
+            </div>
+            <div class="ms-item">
+                <div class="ms-dot current"></div>
+                <h5>Q2 搜索品专试水</h5>
+                <p>小成本投入，降低畏难心理</p>
+            </div>
+            <div class="ms-item">
+                <div class="ms-dot"></div>
+                <h5>Q3 扩大品牌预算</h5>
+                <p>循序渐进增加品牌投入</p>
+            </div>
+            <div class="ms-item">
+                <div class="ms-dot"></div>
+                <h5>Q4 体系化运营</h5>
+                <p>品牌投放常态化</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-t">
+                <span class="ic" style="background:var(--c-brand-bg);color:var(--c-brand)">🌐</span>
+                通用策略：所有厂商
+            </div>
+            <div style="font-size:13px;color:var(--g1);line-height:1.9">
+                <p><strong>核心概念：</strong>广告及自然流量均需要收口，<strong>搜索品专</strong>是最佳收口方式。</p>
+                <br>
+                <p><strong>推进路径：</strong></p>
+                <ul style="padding-left:18px;margin-top:6px">
+                    <li>抓住厂商<strong>营销节点</strong>（版更、活动、节假日）切入</li>
+                    <li>从"搜索品专"这种<strong>投入小、周期长</strong>的方案入手，降低客户畏难心理</li>
+                    <li>通过小成本投入让客户逐渐具备<strong>品牌预算概念</strong>，循序渐进</li>
+                </ul>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-t">
+                <span class="ic" style="background:var(--c-brand-bg);color:var(--c-brand)">👑</span>
+                专项策略：头部客户
+            </div>
+            <div style="font-size:13px;color:var(--g1);line-height:1.9">
+                <p><strong>核心逻辑："种割协同"</strong></p>
+                <br>
+                <div style="background:var(--c-brand-bg);border-radius:10px;padding:16px;text-align:center;margin:8px 0">
+                    <div style="font-size:12px;color:var(--c-brand)">
+                        <strong>🌱 种草</strong>（品牌 + 星图 + 直播）<br>
+                        ↓ 扩大A1/A2潜在用户群 ↓<br>
+                        <strong>🌾 割草</strong>（竞价买量转化）<br>
+                        ↓ 持续消耗需要补充人群 ↓<br>
+                        <strong>🔄 循环种割，持续增长</strong>
+                    </div>
+                </div>
+                <p>品牌、星图都是在种草，帮助扩大潜在用户群体；买量是在割草。只割不种，终将枯竭。</p>
+            </div>
+            <div class="link-banner">
+                <span class="lb-icon">🔗</span>
+                联动闭环：品牌收口所有流量 × 星图种草扩人群 × 直播互动促活 × 竞价买量转化
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== 飞轮 ========== -->
+<div class="section" id="sec-flywheel">
+    <div class="sec-head">
+        <h2>🔄 全局增长飞轮</h2>
+        <p>四个板块不是各做各的KPI，而是一个协同增长系统</p>
+    </div>
+
+    <div class="card" style="padding:40px">
+        <div class="flywheel-wrap">
+            <div class="flywheel">
+                <div class="fw-ring"></div>
+                <div class="fw-center">
+                    <span>增长飞轮</span>
+                    <strong>种割协同</strong>
+                </div>
+
+                <div class="fw-node fw-perf" onclick="switchTab('perf')">
+                    <span>💰</span>
+                    业绩
+                    <small>割草·转化</small>
+                </div>
+                <div class="fw-node fw-star" onclick="switchTab('star')">
+                    <span>⭐</span>
+                    星图
+                    <small>种草·内容</small>
+                </div>
+                <div class="fw-node fw-live" onclick="switchTab('live')">
+                    <span>🎬</span>
+                    直播
+                    <small>种割·互动</small>
+                </div>
+                <div class="fw-node fw-brand" onclick="switchTab('brand')">
+                    <span>🏷️</span>
+                    品牌
+                    <small>收口·沉淀</small>
+                </div>
+
+                <span class="fw-arrow fw-a1">➤</span>
+                <span class="fw-arrow fw-a2">➤</span>
+                <span class="fw-arrow fw-a3">➤</span>
+                <span class="fw-arrow fw-a4">➤</span>
+            </div>
+        </div>
+
+        <div style="max-width:640px;margin:0 auto;text-align:center">
+            <p style="font-size:14px;color:var(--g1);line-height:2">
+                <strong>⭐ 星图</strong>种草扩大人群池 →
+                <strong>🎬 直播</strong>互动促活转化 →
+                <strong>💰 买量</strong>精准收割 →
+                <strong>🏷️ 品牌</strong>搜索收口沉淀 →
+                反哺所有流量入口，形成<strong>正向增长循环</strong>
+            </p>
+        </div>
+
+        <div class="grid-2" style="margin-top:28px">
+            <div style="background:var(--g5);border-radius:var(--radius-sm);padding:20px">
+                <h4 style="font-size:14px;margin-bottom:8px">🌱 种草侧</h4>
+                <p style="font-size:12px;color:var(--g1)">星图内容营销 + 品牌搜索品专 + 直播互动 → 持续扩大A1/A2潜在用户群体，为买量提供更大的可转化人群池</p>
+            </div>
+            <div style="background:var(--g5);border-radius:var(--radius-sm);padding:20px">
+                <h4 style="font-size:14px;margin-bottom:8px">🌾 割草侧</h4>
+                <p style="font-size:12px;color:var(--g1)">竞价买量精准转化 + 直播直接促付费 → 高效收割种草积累的用户，品牌收口确保流量不外溢</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div>
+
+<div class="footer">Q1 Quarterly Review · 抖音小游戏直客 · 2025</div>
+
+<script>
+function switchTab(tab) {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.querySelector(`.nav-tab[data-tab="${tab}"]`).classList.add('active');
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    const sec = document.getElementById('sec-' + tab);
+    if (sec) {
+        sec.classList.add('active');
+        // scroll to top of section
+        window.scrollTo({ top: document.querySelector('.nav-bar').offsetTop, behavior: 'smooth' });
+    }
+}
+
+function toggleAcc(el) {
+    el.classList.toggle('open');
+}
+
+// Animate progress bars on load
+window.addEventListener('load', () => {
+    document.querySelectorAll('.prog-fill').forEach(bar => {
+        const w = bar.style.width;
+        bar.style.width = '0%';
+        setTimeout(() => { bar.style.width = w; }, 200);
+    });
+});
+</script>
+</body>
+</html>
